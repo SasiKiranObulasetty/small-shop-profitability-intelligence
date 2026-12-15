@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: small-shop-profitability-intelligence
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: SHOP_SEED_ON_STARTUP
+        value: "true"
+      - key: SHOP_DB_PATH
+        value: data/shop_ledger.db

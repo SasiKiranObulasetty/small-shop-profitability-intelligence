@@ -1,0 +1,14 @@
+services:
+  shop-profitability-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      SHOP_DB_PATH: /app/data/shop_ledger.db
+      SHOP_DATA_DIR: /app/data
+      SHOP_SEED_ON_STARTUP: "true"
+    volumes:
+      - ../data:/app/data
+    restart: unless-stopped

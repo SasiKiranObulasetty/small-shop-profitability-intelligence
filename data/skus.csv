@@ -1,0 +1,13 @@
+sku_id,name,category,unit_cost,unit_price,stock_on_hand,reorder_point,supplier_name
+SKU-101,Artisan Coffee Beans 500g,Beverages,6.50,14.50,42,15,RoastCraft Supply
+SKU-102,Cold Brew Can 330ml,Beverages,1.10,3.50,95,30,RoastCraft Supply
+SKU-103,Sparkling Mineral Water 500ml,Beverages,0.45,1.50,140,40,Valley Springs Co
+SKU-104,Organic Whole Milk 1L,Dairy,1.85,2.60,28,25,Meadowbrook Farms
+SKU-105,Greek Yogurt Cup 200g,Dairy,0.95,2.25,54,20,Meadowbrook Farms
+SKU-106,Sourdough Country Loaf,Bakery,1.90,4.80,18,12,Hearthstone Bakehouse
+SKU-107,Almond Croissant,Bakery,1.65,3.20,9,15,Hearthstone Bakehouse
+SKU-108,Fresh Hass Avocados (Pack 3),Fresh Produce,2.60,4.20,14,18,GreenField Produce
+SKU-109,Fresh Strawberries 250g,Fresh Produce,2.40,3.60,8,20,GreenField Produce
+SKU-110,Extra Virgin Olive Oil 750ml,Pantry,5.80,13.90,26,10,Mediterra Imports
+SKU-111,Sea Salt Kettle Chips 150g,Snacks,1.15,2.80,76,25,CrunchCo Foods
+SKU-112,Plant-Based Dish Soap 500ml,Household,1.60,4.10,34,12,CleanHome Goods

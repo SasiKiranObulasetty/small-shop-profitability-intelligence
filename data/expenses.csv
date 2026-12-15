@@ -1,0 +1,15 @@
+expense_date,category,description,amount
+2026-10-01,Rent,Monthly shopfront lease - October,1850.00
+2026-10-05,Utilities,Electricity and refrigeration - October,340.00
+2026-10-12,Packaging,Kraft bags cups and labels,115.00
+2026-10-18,Staff,Part-time counter assistant wages,920.00
+2026-10-24,Delivery,Local supplier freight surcharge,85.00
+2026-11-01,Rent,Monthly shopfront lease - November,1850.00
+2026-11-06,Utilities,Electricity and heating - November,375.00
+2026-11-14,Maintenance,Display chiller servicing,160.00
+2026-11-19,Staff,Part-time counter assistant wages,960.00
+2026-11-26,Packaging,Takeaway containers and bags,130.00
+2026-12-01,Rent,Monthly shopfront lease - December,1850.00
+2026-12-05,Utilities,Electricity and winter lighting - December,410.00
+2026-12-10,Staff,Holiday weekend counter support,1080.00
+2026-12-12,Delivery,Cold-chain express restock fee,95.00

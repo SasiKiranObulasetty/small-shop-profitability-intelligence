@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Small Shop Profitability Intelligence</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">P&amp;L</div>
+        <div>
+          <h1>Small Shop Profitability Intelligence</h1>
+          <p class="subtitle">Gross-to-Net Margin Engine &bull; Leakage Diagnostics &bull; SKU Action Leaderboard</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a id="exportCsvBtn" class="btn btn-outline" href="/api/analytics/export/skus.csv">Export SKU Report (CSV)</a>
+        <a class="btn btn-primary" href="#entry-hub">+ Record Entry</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Filter Bar -->
+    <section class="card filter-bar" aria-label="Dashboard Filters">
+      <div class="filter-group">
+        <label for="filterStart">Start Date</label>
+        <input type="date" id="filterStart" />
+      </div>
+      <div class="filter-group">
+        <label for="filterEnd">End Date</label>
+        <input type="date" id="filterEnd" />
+      </div>
+      <div class="filter-group">
+        <label for="filterCategory">Category</label>
+        <select id="filterCategory">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+      <div class="filter-actions">
+        <button id="applyFiltersBtn" class="btn btn-primary" type="button">Apply Filters</button>
+        <button id="resetFiltersBtn" class="btn btn-ghost" type="button">Reset</button>
+      </div>
+      <div class="sku-mix-pills" id="skuMixPills">
+        <span class="pill pill-star">Stars: <strong id="pillStars">0</strong></span>
+        <span class="pill pill-volume">Volume: <strong id="pillVolume">0</strong></span>
+        <span class="pill pill-bleeder">Bleeders: <strong id="pillBleeders">0</strong></span>
+      </div>
+    </section>
+
+    <!-- Executive P&L KPI Cards -->
+    <section class="kpi-grid" aria-label="Executive P&L KPIs">
+      <article class="card kpi-card">
+        <span class="kpi-label">Gross Sales (Cash Register)</span>
+        <strong class="kpi-value" id="kpiGrossSales">$0.00</strong>
+        <span class="kpi-sub" id="kpiUnitsSold">0 units sold</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Net Revenue</span>
+        <strong class="kpi-value" id="kpiNetRevenue">$0.00</strong>
+        <span class="kpi-sub" id="kpiLeakage">Discount leakage 0.0% &bull; Returns 0.0%</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Gross Profit</span>
+        <strong class="kpi-value" id="kpiGrossProfit">$0.00</strong>
+        <span class="kpi-sub" id="kpiGrossMargin">Gross Margin: 0.0%</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Operating Overhead</span>
+        <strong class="kpi-value" id="kpiOpex">$0.00</strong>
+        <span class="kpi-sub" id="kpiWastageSub">Wastage cost: $0.00</span>
+      </article>
+      <article class="card kpi-card kpi-highlight" id="kpiNetProfitCard">
+        <span class="kpi-label">True Net Profit</span>
+        <strong class="kpi-value" id="kpiNetProfit">$0.00</strong>
+        <span class="kpi-sub" id="kpiNetMargin">Net Margin: 0.0%</span>
+      </article>
+      <article class="card kpi-card">
+        <span class="kpi-label">Active Risk Alerts</span>
+        <strong class="kpi-value" id="kpiAlerts">0</strong>
+        <span class="kpi-sub" id="kpiBleederSub">0 Bleeder SKUs flagged</span>
+      </article>
+    </section>
+
+    <!-- Gross-to-Net Waterfall -->
+    <section class="card waterfall-section">
+      <div class="section-header">
+        <div>
+          <h2>Gross-to-Net Profit Waterfall</h2>
+          <p class="section-desc">Where daily cash register sales leak before reaching true owner profit.</p>
+        </div>
+      </div>
+      <div id="waterfallContainer" class="waterfall-bars"></div>
+    </section>
+
+    <!-- Two-Column Insights: Bleeder Alerts + Category/Monthly Breakdowns -->
+    <section class="insights-grid">
+      <article class="card alerts-panel">
+        <div class="section-header">
+          <div>
+            <h2>Bleeder &amp; Margin Risk Alerts</h2>
+            <p class="section-desc">Automated triggers for negative profit, low margin, return spikes, and discount leakage.</p>
+          </div>
+          <span class="badge badge-critical" id="criticalAlertsBadge">0 Critical</span>
+        </div>
+        <div id="alertsList" class="alerts-list"></div>
+      </article>
+
+      <article class="card breakdown-panel">
+        <div class="section-header">
+          <div>
+            <h2>Margin Breakdown</h2>
+            <p class="section-desc">Gross &amp; net margin across product categories and monthly periods.</p>
+          </div>
+          <div class="tab-buttons" role="tablist">
+            <button type="button" class="tab-btn active" data-breakdown-tab="category">By Category</button>
+            <button type="button" class="tab-btn" data-breakdown-tab="month">By Month</button>
+          </div>
+        </div>
+        <div id="categoryBreakdownView">
+          <div id="categoryBars" class="mini-bars"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th class="num">Net Rev</th>
+                  <th class="num">COGS + Waste</th>
+                  <th class="num">Gross Profit</th>
+                  <th class="num">Margin %</th>
+                </tr>
+              </thead>
+              <tbody id="categoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="monthBreakdownView" class="hidden">
+          <div id="monthBars" class="mini-bars"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th class="num">Net Rev</th>
+                  <th class="num">Gross Profit</th>
+                  <th class="num">Overhead</th>
+                  <th class="num">Net Profit</th>
+                  <th class="num">Net %</th>
+                </tr>
+              </thead>
+              <tbody id="monthTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- SKU Profitability Leaderboard -->
+    <section class="card leaderboard-section">
+      <div class="section-header">
+        <div>
+          <h2>SKU Profitability Leaderboard</h2>
+          <p class="section-desc">Ranked by gross profit with Star / Volume / Bleeder classification, pricing, and reorder actions.</p>
+        </div>
+        <div class="leaderboard-controls">
+          <input type="search" id="skuSearchInput" placeholder="Search SKU or supplier..." />
+          <select id="skuClassFilter">
+            <option value="">All Classes</option>
+            <option value="Star">Star</option>
+            <option value="Volume">Volume</option>
+            <option value="Bleeder">Bleeder</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Class</th>
+              <th class="num">Sold / Ret / Wst</th>
+              <th class="num">Net Rev</th>
+              <th class="num">Disc %</th>
+              <th class="num">Ret %</th>
+              <th class="num">Gross Profit</th>
+              <th class="num">Margin %</th>
+              <th class="num">Est. Net</th>
+              <th>Pricing &amp; Reorder Action</th>
+            </tr>
+          </thead>
+          <tbody id="skuTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Interactive Entry Forms & Recent Ledger -->
+    <section id="entry-hub" class="entry-grid">
+      <article class="card form-card">
+        <h2>Record Sale / Return / Wastage</h2>
+        <form id="txForm" class="stack-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="txDate">Date</label>
+              <input type="date" id="txDate" required />
+            </div>
+            <div class="field">
+              <label for="txType">Type</label>
+              <select id="txType" required>
+                <option value="sale">Sale</option>
+                <option value="return">Return</option>
+                <option value="wastage">Wastage / Spoilage</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="txSku">SKU</label>
+              <select id="txSku" required></select>
+            </div>
+            <div class="field">
+              <label for="txQty">Quantity</label>
+              <input type="number" id="txQty" min="1" step="1" value="1" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field" id="txPriceField">
+              <label for="txUnitPrice">Unit Price ($)</label>
+              <input type="number" id="txUnitPrice" min="0" step="0.01" />
+            </div>
+            <div class="field" id="txDiscountField">
+              <label for="txDiscount">Line Discount ($)</label>
+              <input type="number" id="txDiscount" min="0" step="0.01" value="0.00" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="txReason">Reason / Note</label>
+              <input type="text" id="txReason" placeholder="e.g. Evening promo, bruised batch" maxlength="200" />
+            </div>
+            <div class="field checkbox-field hidden" id="txRestockedField">
+              <label class="checkbox-label">
+                <input type="checkbox" id="txRestocked" />
+                <span>Item resalable (restock)</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-footer">
+            <button type="submit" class="btn btn-primary">Save Transaction</button>
+            <span id="txFeedback" class="feedback" role="status"></span>
+          </div>
+        </form>
+      </article>
+
+      <article class="card form-card">
+        <h2>Record Operating Expense</h2>
+        <form id="expForm" class="stack-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="expDate">Date</label>
+              <input type="date" id="expDate" required />
+            </div>
+            <div class="field">
+              <label for="expCategory">Category</label>
+              <select id="expCategory" required>
+                <option value="Rent">Rent</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Staff">Staff</option>
+                <option value="Packaging">Packaging</option>
+                <option value="Delivery">Delivery</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Marketing">Marketing</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="expAmount">Amount ($)</label>
+              <input type="number" id="expAmount" min="0.01" step="0.01" placeholder="250.00" required />
+            </div>
+            <div class="field">
+              <label for="expDescription">Description</label>
+              <input type="text" id="expDescription" placeholder="e.g. Chiller electricity bill" required maxlength="200" />
+            </div>
+          </div>
+          <div class="form-footer">
+            <button type="submit" class="btn btn-primary">Save Expense</button>
+            <span id="expFeedback" class="feedback" role="status"></span>
+          </div>
+        </form>
+
+        <hr class="divider" />
+
+        <h3>Add New SKU to Catalog</h3>
+        <form id="skuForm" class="stack-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="newSkuId">SKU ID</label>
+              <input type="text" id="newSkuId" placeholder="SKU-113" required maxlength="32" />
+            </div>
+            <div class="field">
+              <label for="newSkuName">Product Name</label>
+              <input type="text" id="newSkuName" placeholder="Oat Barista Milk 1L" required maxlength="120" />
+            </div>
+          </div>
+          <div class="form-row three-col">
+            <div class="field">
+              <label for="newSkuCategory">Category</label>
+              <input type="text" id="newSkuCategory" placeholder="Dairy" required maxlength="60" />
+            </div>
+            <div class="field">
+              <label for="newSkuCost">Unit Cost ($)</label>
+              <input type="number" id="newSkuCost" min="0.01" step="0.01" required />
+            </div>
+            <div class="field">
+              <label for="newSkuPrice">Unit Price ($)</label>
+              <input type="number" id="newSkuPrice" min="0.01" step="0.01" required />
+            </div>
+          </div>
+          <div class="form-row three-col">
+            <div class="field">
+              <label for="newSkuStock">Initial Stock</label>
+              <input type="number" id="newSkuStock" min="0" step="1" value="25" required />
+            </div>
+            <div class="field">
+              <label for="newSkuReorder">Reorder Point</label>
+              <input type="number" id="newSkuReorder" min="0" step="1" value="10" required />
+            </div>
+            <div class="field">
+              <label for="newSkuSupplier">Supplier</label>
+              <input type="text" id="newSkuSupplier" placeholder="Local Dairy Co" required maxlength="100" />
+            </div>
+          </div>
+          <div class="form-footer">
+            <button type="submit" class="btn btn-outline">Add SKU</button>
+            <span id="skuFeedback" class="feedback" role="status"></span>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <!-- Recent Ledger History -->
+    <section class="card ledger-history">
+      <div class="section-header">
+        <div>
+          <h2>Recent Ledger Activity</h2>
+          <p class="section-desc">Audit trail of recorded sales, returns, wastage, and operating overhead.</p>
+        </div>
+        <div class="tab-buttons">
+          <button type="button" class="tab-btn active" data-ledger-tab="transactions">Transactions</button>
+          <button type="button" class="tab-btn" data-ledger-tab="expenses">Expenses</button>
+        </div>
+      </div>
+      <div id="recentTransactionsView" class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>SKU</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit Price</th>
+              <th class="num">Discount</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody id="txHistoryBody"></tbody>
+        </table>
+      </div>
+      <div id="recentExpensesView" class="table-wrap hidden">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Category</th>
+              <th>Description</th>
+              <th class="num">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="expHistoryBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
